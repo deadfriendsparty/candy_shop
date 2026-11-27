@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🍭 Сладкий Рай — Магазин сладостей</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #fff5f7 0%, #ffe4ec 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    .app { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: white; padding: 20px 30px; border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(255, 105, 180, 0.15); margin-bottom: 30px;
+    }
+    header h1 {
+      font-size: 2rem;
+      background: linear-gradient(90deg, #ff6b9d, #c44569);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .cart-badge {
+      background: #ff6b9d; color: white; padding: 10px 20px;
+      border-radius: 50px; font-weight: 600;
+    }
+    main { display: grid; grid-template-columns: 1fr 360px; gap: 30px; }
+    .products h2, .cart h2 { margin-bottom: 20px; color: #c44569; }
+    .product-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px;
+    }
+    .product-card {
+      background: white; border-radius: 20px; padding: 25px; text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.06); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover {
+      transform: translateY(-5px); box-shadow: 0 15px 35px rgba(255, 105, 180, 0.2);
+    }
+    .emoji { font-size: 3.5rem; margin-bottom: 10px; }
+    .product-card h3 { margin: 10px 0 5px; font-size: 1.1rem; }
+    .product-card p { color: #888; font-size: 0.85rem; margin-bottom: 15px; }
+    .price { font-size: 1.3rem; font-weight: 700; color: #c44569; margin-bottom: 15px; }
+    button {
+      background: linear-gradient(90deg, #ff6b9d, #c44569); color: white;
+      border: none; padding: 10px 20px; border-radius: 50px; cursor: pointer;
+      font-weight: 600; transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    .cart {
+      background: white; border-radius: 20px; padding: 25px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.06); height: fit-content;
+      position: sticky; top: 20px;
+    }
+    .empty { text-align: center; color: #aaa; padding: 40px 0; }
+    .cart-item {
+      display: flex; align-items: center; gap: 12px; padding: 15px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .cart-item .emoji { font-size: 2rem; }
+    .cart-item .info { flex: 1; }
+    .controls { display: flex; align-items: center; gap: 8px; }
+    .controls button { width: 28px; height: 28px; padding: 0; border-radius: 50%; font-size: 1rem; }
+    .controls .remove { background: #ff4757; margin-left: 5px; }
+    .total {
+      margin-top: 25px; padding-top: 20px; border-top: 2px solid #ffe4ec;
+      display: flex; flex-direction: column; gap: 15px;
+    }
+    .total strong { font-size: 1.4rem; color: #c44569; }
+    .checkout { width: 100%; padding: 14px; font-size: 1.1rem; }
+    .nav { margin-bottom: 20px; display: flex; gap: 10px; }
+    .nav a {
+      background: white; padding: 8px 16px; border-radius: 20px;
+      text-decoration: none; color: #c44569; font-weight: 600;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .nav a.active { background: #ff6b9d; color: white; }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      .cart { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const products = [
+      { id: 1, name: 'Шоколадный трюфель', price: 120, emoji: '🍫', description: 'Нежный бельгийский шоколад' },
+      { id: 2, name: 'Мармеладки', price: 80, emoji: '🍬', description: 'Фруктовые желейки' },
+      { id: 3, name: 'Леденцы', price: 50, emoji: '🍭', description: 'Разноцветные леденцы на палочке' },
+      { id: 4, name: 'Карамель', price: 90, emoji: '🍮', description: 'Мягкая сливочная карамель' },
+      { id: 5, name: 'Зефир', price: 110, emoji: '☁️', description: 'Воздушный ванильный зефир' },
+      { id: 6, name: 'Конфеты ассорти', price: 250, emoji: '🎁', description: 'Набор лучших конфет' },
+    ];
+
+    function App() {
+      const [cart, setCart] = useState([]);
+
+      const addToCart = (product) => {
+        setCart(prev => {
+          const existing = prev.find(item => item.id === product.id);
+          if (existing) {
+            return prev.map(item =>
+              item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+            );
+          }
+          return [...prev, { ...product, quantity: 1 }];
+        });
+      };
+
+      const removeFromCart = (id) => {
+        setCart(prev => prev.filter(item => item.id !== id));
+      };
+
+      const changeQuantity = (id, delta) => {
+        setCart(prev =>
+          prev
+            .map(item =>
+              item.id === id ? { ...item, quantity: Math.max(0, item.quantity + delta) } : item
+            )
+            .filter(item => item.quantity > 0)
+        );
+      };
+
+      const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+      return (
+        <div className="app">
+          <div className="nav">
+            <a href="/" className="active">React-версия (работает)</a>
+            <a href="/react/">Исходники React (Vite)</a>
+            <a href="/angular/">Исходники Angular</a>
+          </div>
+
+          <header>
+            <h1>🍭 Сладкий Рай</h1>
+            <div className="cart-badge">
+              🛒 Корзина: {totalItems} | {total} ₽
+            </div>
+          </header>
+
+          <main>
+            <section className="products">
+              <h2>Наши сладости</h2>
+              <div className="product-grid">
+                {products.map(product => (
+                  <div key={product.id} className="product-card">
+                    <div className="emoji">{product.emoji}</div>
+                    <h3>{product.name}</h3>
+                    <p>{product.description}</p>
+                    <div className="price">{product.price} ₽</div>
+                    <button onClick={() => addToCart(product)}>В корзину</button>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="cart">
+              <h2>Корзина</h2>
+              {cart.length === 0 ? (
+                <p className="empty">Корзина пуста 😢</p>
+              ) : (
+                <>
+                  {cart.map(item => (
+                    <div key={item.id} className="cart-item">
+                      <span className="emoji">{item.emoji}</span>
+                      <div className="info">
+                        <strong>{item.name}</strong>
+                        <div>{item.price} ₽ × {item.quantity}</div>
+                      </div>
+                      <div className="controls">
+                        <button onClick={() => changeQuantity(item.id, -1)}>−</button>
+                        <span>{item.quantity}</span>
+                        <button onClick={() => changeQuantity(item.id, 1)}>+</button>
+                        <button className="remove" onClick={() => removeFromCart(item.id)}>✕</button>
+                      </div>
+                    </div>
+                  ))}
+                  <div className="total">
+                    <strong>Итого: {total} ₽</strong>
+                    <button className="checkout" onClick={() => alert('Спасибо за заказ! 🍭\nИтого: ' + total + ' ₽')}>
+                      Оформить заказ
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          </main>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
