@@ -1,0 +1,52 @@
+<div class="app">
+  <header>
+    <h1>🍭 Сладкий Рай</h1>
+    <div class="cart-badge">
+      🛒 Корзина: {{ totalItems }} | {{ total }} ₽
+    </div>
+  </header>
+
+  <main>
+    <section class="products">
+      <h2>Наши сладости</h2>
+      <div class="product-grid">
+        @for (product of products; track product.id) {
+          <div class="product-card">
+            <div class="emoji">{{ product.emoji }}</div>
+            <h3>{{ product.name }}</h3>
+            <p>{{ product.description }}</p>
+            <div class="price">{{ product.price }} ₽</div>
+            <button (click)="addToCart(product)">В корзину</button>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="cart">
+      <h2>Корзина</h2>
+      @if (cart.length === 0) {
+        <p class="empty">Корзина пуста 😢</p>
+      } @else {
+        @for (item of cart; track item.id) {
+          <div class="cart-item">
+            <span class="emoji">{{ item.emoji }}</span>
+            <div class="info">
+              <strong>{{ item.name }}</strong>
+              <div>{{ item.price }} ₽ × {{ item.quantity }}</div>
+            </div>
+            <div class="controls">
+              <button (click)="changeQuantity(item.id, -1)">−</button>
+              <span>{{ item.quantity }}</span>
+              <button (click)="changeQuantity(item.id, 1)">+</button>
+              <button class="remove" (click)="removeFromCart(item.id)">✕</button>
+            </div>
+          </div>
+        }
+        <div class="total">
+          <strong>Итого: {{ total }} ₽</strong>
+          <button class="checkout">Оформить заказ</button>
+        </div>
+      }
+    </section>
+  </main>
+</div>
